@@ -396,7 +396,7 @@ public:
 		int t = 0;
 		state x_propagated = x_;
 		cov P_propagated = P_;
-		// cov P_propagated2;
+		cov P_propagated2;
 		
 		Matrix<scalar_type, n, 1> K_h;
 		Matrix<scalar_type, n, n> K_x; 
@@ -420,49 +420,49 @@ public:
 				Eigen::Matrix<scalar_type, Eigen::Dynamic, 12> h_x_ = dyn_share.h_x;
 			#endif
 			
-			// Eigen::Matrix<scalar_type, 12, Eigen::Dynamic> hT = h_x_.transpose();
+			Eigen::Matrix<scalar_type, 12, Eigen::Dynamic> hT = h_x_.transpose();
 			double solve_start = omp_get_wtime();
 			dof_Measurement = h_x_.rows();
 			// std::cout << "p_ re:: " << P_propagated.topLeftCorner(6, 6).matrix()<< std::endl;
 			// if (use_theta){
 
-			// chrono::steady_clock::time_point t1 = chrono::steady_clock::now();
+                chrono::steady_clock::time_point t1 = chrono::steady_clock::now();
 
-			// Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> HL = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, 12 );
-			// HL.topLeftCorner(dof_Measurement, 12) = h_x_;
-			// Matrix<scalar_type, 12, 12> Lx = Matrix<scalar_type, 12, 12>::Identity();
-			// HL.template block<12, 12>(dof_Measurement , 0) = Lx;
-			// Matrix<scalar_type, 12, 12> HTH = hT * h_x_; 
+                Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> HL = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, 12 );
+                HL.topLeftCorner(dof_Measurement, 12) = h_x_;
+                Matrix<scalar_type, 12, 12> Lx = Matrix<scalar_type, 12, 12>::Identity();
+                HL.template block<12, 12>(dof_Measurement , 0) = Lx;
+                Matrix<scalar_type, 12, 12> HTH = hT * h_x_; 
 
-			// Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> Re = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, dof_Measurement + 12);
-			// Re.topLeftCorner(dof_Measurement, dof_Measurement) = R * Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement); 
-			// Matrix<scalar_type, 12, 12> re = Matrix<scalar_type, 12, 12>::Identity();
-			// Re.template block<12, 12>(dof_Measurement, dof_Measurement) =   Matrix<scalar_type, 12, 12>::Identity() / theta;
-			// Re += HL * p_temp_.topLeftCorner(12, 12) * HL.transpose();
-			// Eigen::PartialPivLU<Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>> QR(Re);
-			
-			// Matrix<scalar_type, 12, 12> I_12 = Matrix<scalar_type, 12, 12>::Identity();
-			// Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> I_l = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement);
-			// Matrix<scalar_type, 12, 12> Lx = Matrix<scalar_type, 12, 12>::Identity();
-			// Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> HL = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, 12 );
-			// HL.topLeftCorner(dof_Measurement, 12) = h_x_;
-			// HL.template block<12, 12>(dof_Measurement , 0) = Lx;
-			// Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> RE1_inv = (I_l / R - I_l / R * h_x_ * (p_temp_.inverse().topLeftCorner(12, 12) * R + HTH).inverse() * hT);
-			// Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> PHT = p_temp_.topLeftCorner(12, 12) * hT;
-			// Matrix<scalar_type, 12, 12> re = I_12;
-			// Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> L_re = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement + 12, dof_Measurement + 12);
-			// Eigen::Matrix<scalar_type, 12, Eigen::Dynamic> L_leftdown = - p_temp_.topLeftCorner(12, 12) * hT * RE1_inv;
-			// L_re.template block(dof_Measurement, 0, 12, dof_Measurement) = L_leftdown;
-			// Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> RE2 = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, dof_Measurement + 12);
-			// RE2.topLeftCorner(dof_Measurement, dof_Measurement) = RE1_inv; 
-			// RE2.template block<12, 12>(dof_Measurement, dof_Measurement) = (I_12 / theta + (p_temp_.inverse().topLeftCorner(12, 12) + HTH)).inverse();
-			// Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> RE_inv = L_re.transpose() * RE2 * L_re;
-			
-		
-			// std::cout << "p_ 11111111111:: " << (F_x1.topLeftCorner(12, 12) * p_temp_.topLeftCorner(12, 12) * HL.transpose() * QR.solve(HL ) * p_temp_.topLeftCorner(12, 12) * F_x1.topLeftCorner(12, 12).transpose()).matrix()<< std::endl;
-			// std::cout << "p_ 222222222:: " << P_propagated.topLeftCorner(12, 12).matrix()<< std::endl;
+                Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> Re = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, dof_Measurement + 12);
+                Re.topLeftCorner(dof_Measurement, dof_Measurement) = R * Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement); 
+                Matrix<scalar_type, 12, 12> re = Matrix<scalar_type, 12, 12>::Identity();
+                Re.template block<12, 12>(dof_Measurement, dof_Measurement) =   Matrix<scalar_type, 12, 12>::Identity() / theta;
+                Re += HL * p_temp_.topLeftCorner(12, 12) * HL.transpose();
+                Eigen::PartialPivLU<Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>> QR(Re);
+                
+                // Matrix<scalar_type, 12, 12> I_12 = Matrix<scalar_type, 12, 12>::Identity();
+                // Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> I_l = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement);
+                // Matrix<scalar_type, 12, 12> Lx = Matrix<scalar_type, 12, 12>::Identity();
+                // Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> HL = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, 12 );
+                // HL.topLeftCorner(dof_Measurement, 12) = h_x_;
+                // HL.template block<12, 12>(dof_Measurement , 0) = Lx;
+                // Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> RE1_inv = (I_l / R - I_l / R * h_x_ * (p_temp_.inverse().topLeftCorner(12, 12) * R + HTH).inverse() * hT);
+                // Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> PHT = p_temp_.topLeftCorner(12, 12) * hT;
+                // Matrix<scalar_type, 12, 12> re = I_12;
+                // Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> L_re = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement + 12, dof_Measurement + 12);
+                // Eigen::Matrix<scalar_type, 12, Eigen::Dynamic> L_leftdown = - p_temp_.topLeftCorner(12, 12) * hT * RE1_inv;
+                // L_re.template block(dof_Measurement, 0, 12, dof_Measurement) = L_leftdown;
+                // Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> RE2 = Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Zero(dof_Measurement + 12, dof_Measurement + 12);
+                // RE2.topLeftCorner(dof_Measurement, dof_Measurement) = RE1_inv; 
+                // RE2.template block<12, 12>(dof_Measurement, dof_Measurement) = (I_12 / theta + (p_temp_.inverse().topLeftCorner(12, 12) + HTH)).inverse();
+                // Eigen::Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> RE_inv = L_re.transpose() * RE2 * L_re;
+                
+            
+                // std::cout << "p_ 11111111111:: " << (F_x1.topLeftCorner(12, 12) * p_temp_.topLeftCorner(12, 12) * HL.transpose() * QR.solve(HL ) * p_temp_.topLeftCorner(12, 12) * F_x1.topLeftCorner(12, 12).transpose()).matrix()<< std::endl;
+                // std::cout << "p_ 222222222:: " << P_propagated.topLeftCorner(12, 12).matrix()<< std::endl;
 
-			// std::cout << "p_ filter:: " << P_propagated.topLeftCorner(12, 12).matrix()<< std::endl;
+                // std::cout << "p_ filter:: " << P_propagated.topLeftCorner(12, 12).matrix()<< std::endl;
 			// }
 			vectorized_state dx;
 			x_.boxminus(dx, x_propagated);
@@ -511,11 +511,11 @@ public:
 				}
 			}
 
-			// P_propagated2 = P_ - F_x1 * p_temp_.topLeftCorner(n, 12) * HL.transpose() * QR.solve(HL ) * p_temp_.topLeftCorner(12, n) * F_x1.transpose();
+			P_propagated2 = P_ - F_x1 * p_temp_.topLeftCorner(n, 12) * HL.transpose() * QR.solve(HL ) * p_temp_.topLeftCorner(12, n) * F_x1.transpose();
 			// P_propagated2 = P_ - F_x1 * p_temp_.topLeftCorner(n, 12) * HL.transpose() * RE_inv * HL * p_temp_.topLeftCorner(12, n) * F_x1.transpose();
-			// chrono::steady_clock::time_point t2 = chrono::steady_clock::now();
-			// chrono::duration<double> time_use1 = chrono::duration_cast<chrono::duration<double>>(t2 - t1);
-			// cout << "time cost = " << time_use1.count() <<  " seconds. "  << endl;
+			chrono::steady_clock::time_point t2 = chrono::steady_clock::now();
+			chrono::duration<double> time_use1 = chrono::duration_cast<chrono::duration<double>>(t2 - t1);
+			cout << "time cost = " << time_use1.count() <<  " seconds. "  << endl;
 			//Matrix<scalar_type, n, Eigen::Dynamic> K_;
 			//Matrix<scalar_type, n, 1> K_h;
 			//Matrix<scalar_type, n, n> K_x; 
@@ -657,7 +657,7 @@ public:
 
 			if(t > 1 || i == maximum_iter - 1)
 			{
-				// P_ = P_propagated2;
+				P_ = P_propagated2;
 				L_ = P_;
 				Matrix<scalar_type, 3, 3> res_temp_SO3;
 				MTK::vect<3, scalar_type> seg_SO3;
