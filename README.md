@@ -4,6 +4,9 @@ A robust LiDAR-inertial odometry (LIO) framework based on **Fast-LIO2**, featuri
 
 Unpublished work/Preprint. Shared for community feedback and reference. Hope it helps your research!
 
+Related paper:
+[Robust SLAM System Based on Extended Risk-Sensitive Filter](Robust%20SLAM%20System%20Based%20on%20Extended%20Risk-Sensitive%20Filter.pdf)
+
 ------
 
 ## Performance Evaluation
